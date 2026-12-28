@@ -1,0 +1,36 @@
+{
+  "name": "repartskit",
+  "version": "0.1.0",
+  "description": "Turn image region maps into editable PowerPoint, Word and Excel files locally.",
+  "license": "MIT",
+  "author": "sscramer",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sscramer/-RePartsKit.git"
+  },
+  "main": "./skills/repartskit/scripts/repartskit.js",
+  "bin": {
+    "repartskit": "./skills/repartskit/scripts/cli.js"
+  },
+  "files": [
+    "skills/repartskit/",
+    "web/",
+    "index.html",
+    "examples/",
+    "README.ja.md"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=22.15.0"
+  },
+  "keywords": [
+    "pptx",
+    "docx",
+    "xlsx",
+    "ocr",
+    "agent-skills",
+    "image-to-powerpoint"
+  ]
+}

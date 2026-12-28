@@ -1,0 +1,11 @@
+node_modules/
+*.tgz
+*.log
+.DS_Store
+.env*
+*.pptx
+*.docx
+*.xlsx
+*.csv
+work/
+output/

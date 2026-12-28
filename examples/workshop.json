@@ -1,0 +1,162 @@
+{
+  "kind": "image-text-map",
+  "version": 1,
+  "image": {
+    "width": 960,
+    "height": 540,
+    "sha256": "fec22a2a52893fc8e71594ca829e9a2e00987d579ce1021997c114bb2b70dc25"
+  },
+  "part": 1,
+  "more": false,
+  "regions": [
+    [
+      0,
+      0,
+      960,
+      132,
+      "",
+      "[shape:rect] fill=#102B43 line=none"
+    ],
+    [
+      48,
+      22,
+      430,
+      24,
+      "FIELD NOTES    /    03",
+      "#69E4CE bold size=15"
+    ],
+    [
+      48,
+      54,
+      830,
+      56,
+      "Community workshop",
+      "#FFFFFF bold size=42"
+    ],
+    [
+      48,
+      164,
+      236,
+      72,
+      "",
+      "[shape:roundRect] fill=#DFF7EE radius=14 line=none"
+    ],
+    [
+      65,
+      176,
+      202,
+      48,
+      "01   Register",
+      "#115B4C center bold size=22"
+    ],
+    [
+      311,
+      185,
+      42,
+      30,
+      "",
+      "[shape:rightArrow] fill=#11846C line=none"
+    ],
+    [
+      380,
+      164,
+      200,
+      72,
+      "",
+      "[shape:roundRect] fill=#DFF7EE radius=14 line=none"
+    ],
+    [
+      394,
+      176,
+      172,
+      48,
+      "02   Build",
+      "#115B4C bold center size=22"
+    ],
+    [
+      607,
+      185,
+      42,
+      30,
+      "",
+      "[shape:rightArrow] fill=#11846C line=none"
+    ],
+    [
+      676,
+      164,
+      236,
+      72,
+      "",
+      "[shape:roundRect] fill=#FFEBCC radius=14 line=none"
+    ],
+    [
+      694,
+      176,
+      200,
+      48,
+      "03   Share",
+      "#89410A center bold size=22"
+    ],
+    [
+      48,
+      475,
+      820,
+      34,
+      "Bring a laptop. We provide the materials.",
+      "#31465F size=19",
+      {
+        "spans": [
+          [
+            0,
+            15,
+            "#117360",
+            true
+          ]
+        ]
+      }
+    ]
+  ],
+  "tables": [
+    {
+      "x": [
+        48,
+        432,
+        682,
+        912
+      ],
+      "y": [
+        274,
+        320,
+        366,
+        412,
+        458
+      ],
+      "cells": [
+        [
+          "Session",
+          "Seats",
+          "Bookings"
+        ],
+        [
+          "Design",
+          60,
+          48
+        ],
+        [
+          "Prototyping",
+          45,
+          36
+        ],
+        [
+          "Exhibition",
+          90,
+          72
+        ]
+      ],
+      "header": 1,
+      "style": {
+        "border": "#9CAFC1"
+      }
+    }
+  ]
+}
