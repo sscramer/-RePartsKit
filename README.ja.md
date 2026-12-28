@@ -52,4 +52,4 @@ node skills/repartskit/scripts/cli.js convert examples/workshop.json --out table
 
 文字・表・座標の読み取りは利用するAIに依存します。フォントや重なりは表示環境でも変わります。固有名詞・数値と図形の配置をご確認ください。図版として切り出した範囲の文字は画像のままです。
 
-公開版には独自のOffice出力処理と、公開用のJSON変換・操作画面を収録しました。特定のチャット画面を操作する機能は含みません。ソフトウェアと架空の見本は[MITライセンス](LICENSE)です。
+ソフトウェアと架空の見本は[MITライセンス](LICENSE)です。

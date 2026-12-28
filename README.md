@@ -82,4 +82,4 @@ For `[visual]`, supply `crop(x,y,width,height)` returning PNG bytes as a Uint8Ar
 - Treat the JSON as sensitive. It can contain the complete source text. Avoid publishing private input, generated files or chat transcripts.
 - Run `npm test` on Node.js 22.15+ from the cloned repository. Tests use local synthetic data. To contribute, include a small redacted map, the expected output and a regression test.
 
-The native OOXML writers and ZIP encoder are included in source form. No Office automation, third-party Office template, chat integration or bundled model is required. [MIT License](LICENSE) applies to this code and the synthetic example. Rights in your inputs remain with their respective owners.
+[MIT License](LICENSE) applies to this code and the synthetic example. Rights in your inputs remain with their respective owners.
