@@ -7,12 +7,14 @@
 <title>RePartsKit · Image to Office</title>
 <link rel="stylesheet" href="web/app.css">
 <script defer src="skills/repartskit/scripts/office.js"></script>
+<script defer src="skills/repartskit/scripts/reader.js"></script>
+<script defer src="skills/repartskit/scripts/layout.js"></script>
 <script defer src="skills/repartskit/scripts/repartskit.js"></script>
 <script defer src="web/sample.js"></script>
 <script defer src="web/app.js"></script>
 </head>
 <body>
-<header><div><i aria-hidden="true"></i>RePartsKit <small>v0.1.0</small></div><button id="lang">English</button></header>
+<header><div><i aria-hidden="true"></i>RePartsKit <small>v0.2.0</small></div><button id="lang">English</button></header>
 <main>
 <section class="intro">
 <div><div class="eyebrow">IMAGE &nbsp; / &nbsp; JSON &nbsp; / &nbsp; OFFICE</div>
@@ -28,6 +30,23 @@
 <p id="meta"></p>
 <select id="format" aria-label="Output format"><option value="pptx">PowerPoint (.pptx)</option><option value="docx">Word (.docx)</option><option value="xlsx">Excel (.xlsx)</option><option value="csv">CSV (.csv)</option></select>
 <label id="option"><input type="checkbox" id="flag"><span id="flagText"></span></label>
+<details id="settings"><summary data-en="Recognition and layout">読み取りと配置の設定</summary>
+<label><span data-en="Recognition">読み取り</span>
+<select id="level"><option value="high" data-en="High">高精度</option><option value="standard" data-en="Standard">標準</option><option value="light" data-en="Light">軽量</option></select></label>
+<label><span data-en="Prompt language">指示文</span><select id="language"><option value="mix" data-en="Japanese + English">日英併用</option><option value="ja" data-en="Japanese">日本語</option></select></label>
+<label><span data-en="Target tokens per reply">返答の目安（トークン）</span><select id="tokens"></select></label>
+<label><span data-en="Find additional tables">表の追加検出</span><select id="tables"><option value="" data-en="Off">なし</option><option value="lines" data-en="Grid lines">罫線から</option><option value="text" data-en="Text positions">文字位置から</option></select></label>
+<div id="slides">
+<label><input type="checkbox" id="uniform"><span data-en="Unify similar font sizes">近い文字サイズをそろえる</span></label>
+<label><input type="checkbox" id="compat"><span data-en="Prefer compatible shapes">図形の互換性を優先</span></label>
+<label><input type="checkbox" id="localPaint"><span data-en="Sample source colors">元画像から色を補正</span></label>
+<label><input type="checkbox" id="frames"><span data-en="Find dashed outlines">破線枠を追加検出</span></label>
+<label><input type="checkbox" id="cards"><span data-en="Find panels">囲みを追加検出</span></label>
+<label><span data-en="Keep as artwork (x,y,width,height in px, one per line)">原画で残す範囲（左,上,幅,高さをpxで1行ずつ）</span><textarea id="artwork" placeholder="48,54,830,56"></textarea></label>
+</div>
+<label id="cleanlabel"><input type="checkbox" id="clean" checked><span data-en="Remove overlapping captions from picture crops">図版と重なる文字の二重写りを補正する</span></label>
+<label id="croplabel"><input type="checkbox" id="full"><span data-en="Keep the entire source for recropping. Hidden areas remain in the file.">再トリミング用に元画像全体を保存する（枠外もファイルに残ります）</span></label>
+</details>
 </section>
 <section class="panel">
 <h2><b>2</b><span data-en="Send the prompt and image to your AI">指示文と画像をAIに渡す</span></h2>

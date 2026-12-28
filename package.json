@@ -1,6 +1,6 @@
 {
   "name": "repartskit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Turn image region maps into editable PowerPoint, Word and Excel files locally.",
   "license": "MIT",
   "author": "sscramer",
@@ -32,5 +32,8 @@
     "ocr",
     "agent-skills",
     "image-to-powerpoint"
-  ]
+  ],
+  "dependencies": {
+    "@napi-rs/canvas": "0.1.100"
+  }
 }

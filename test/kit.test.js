@@ -106,3 +106,47 @@ test('portable CLI verifies image digest and refuses overwrite',()=>{
     assert.throws(()=>cli(...args),/EEXIST/);
   }finally{fs.rmSync(tmp,{recursive:true,force:true});}
 });
+
+test('image-based conversion binds bytes and rejects an unrelated map',async()=>{
+  assert.deepEqual(await kit.imageInfo(image),sample.image);
+  await assert.rejects(kit.convert({...sample,image:{...sample.image,width:961}},{image}),/does not match/);
+  await assert.rejects(kit.render(sample,{image:Buffer.from('<svg/>')}),/PNG/);
+  const out=await kit.render(sample,{image});
+  assert.deepEqual(out.summary,{texts:6,shapes:6,visuals:0,tables:1});
+  const xml=(await parts(out.blob))['ppt/slides/slide1.xml'].toString();
+  assert.match(xml,/<a:tbl>/);
+  assert.match(xml,/rightArrow/);
+});
+test('mixed paragraph styles and object rows work with source pixels',async()=>{
+  const m=page([[40,150,480,100,'Title\nBody','#222222',[['Body','#DD0066',1,true]],{p:[[36,'center',110],[21,'left',100]]}],
+    {id:'r2',bbox:[600,150,250,80],observed_text:'Title',status:'legible',style:'#000000 bold'}]);
+  const xml=await slide(m,{image});
+  assert.equal(xml.match(/<a:t>Title<\/a:t>/g)?.length,2);
+  assert.match(xml,/algn="ctr"/);assert.match(xml,/algn="l"/);
+  assert.match(xml,/DD0066/);
+});
+test('artwork protects a title without repeating its text or hiding adjacent labels',async()=>{
+  const xml=await slide(sample,{image,artwork:[[48,54,830,56]],uniform:true,localPaint:true,compat:true});
+  assert.match(xml,/<p:pic>/);
+  assert.doesNotMatch(xml,/Community workshop/);
+  assert.match(xml,/Register/);
+  await assert.rejects(kit.convert(sample,{image,artwork:[[48,54,200,56]]}));
+});
+test('source-backed crop retention is explicit',async()=>{
+  const m=page([[30,30,110,72,'','[visual]']]);
+  for(const [margin,w,h] of [[0,110,72],['full',960,540]]){
+    const files=await parts(await kit.convert(m,{image,margin}));
+    const media=Object.keys(files).filter(k=>k.startsWith('ppt/media/'));
+    assert.ok(media.some(k=>files[k].readUInt32BE(16)===w&&files[k].readUInt32BE(20)===h));
+  }
+});
+test('ordered parts preserve table rows, duplicate labels in separate cells and source validation',async()=>{
+  const first={...page([],[{id:'T1',x:[48,432,682],y:[274,320],cells:[['ID','ID']]}]),more:true};
+  const next={...page([],[{id:'T1',x:[48,432,682],y:[320,366],start:1,cells:[['007','42']]}]),part:2};
+  const p=kit.prompt(sample.image,{format:'xlsx',part:2,prior:[first]});
+  assert.doesNotMatch(p,/undefined/);
+  const files=await parts(await kit.convert([first,next],{image,format:'xlsx'}));
+  const xml=files['xl/worksheets/sheet1.xml'].toString();
+  assert.equal(xml.match(/>ID</g)?.length,2);
+  assert.match(xml,/007/);assert.match(xml,/<v>42<\/v>/);
+});

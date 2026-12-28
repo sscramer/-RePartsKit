@@ -881,7 +881,7 @@
     return {name:baseName+'.xlsx',blob:zip(files,type+'sheet'),label:'Excel '+sheets.length+' シート'+note};
   }
 
-  return { presets: Object.keys(shapeTypes), dashes: Object.keys(dashPatterns),
+  return { primitives,shapeTypes,cyclePath,dashPatterns,styledLines,gridRich,gridLayout,gridParagraphs,gridPadding,gridPages,gridSegments,nativeDeck,nativeWord,exportSheets, presets: Object.keys(shapeTypes), dashes: Object.keys(dashPatterns),
     gridOwners, gridVisit, async write(page, format, options) {
       if (format === 'pptx') return nativeDeck(gridPages([page], 'native'));
       if (format === 'docx') return nativeWord([page], options.fixed === true);

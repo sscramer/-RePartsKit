@@ -1,5 +1,9 @@
 {
   "type": "commonjs",
   "private": true,
-  "license": "MIT"
+  "license": "MIT",
+  "version": "0.2.0",
+  "dependencies": {
+    "@napi-rs/canvas": "0.1.100"
+  }
 }

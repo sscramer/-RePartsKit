@@ -20,7 +20,7 @@ The page makes no network requests when opened locally. Sharing an image in a ch
 
 ### 2. Agent skill
 
-Copy the **entire** [skills/repartskit](skills/repartskit) folder into your agent's skills directory. It contains the instructions, map reference, license and local scripts. For a project that loads skills from `.agents/skills/`, the resulting path is `.agents/skills/repartskit/SKILL.md`. For a project using `.claude/skills/`, put the same folder there. Reload the agent if needed. The agent needs image understanding, file access and permission to run Node.js 22.15+.
+Copy the **entire** [skills/repartskit](skills/repartskit) folder into your agent's skills directory. It contains the instructions, map reference, license and local scripts. For a project that loads skills from `.agents/skills/`, the resulting path is `.agents/skills/repartskit/SKILL.md`. For a project using `.claude/skills/`, put the same folder there. Reload the agent if needed. The agent needs image understanding, file access and permission to run Node.js 22.15+. For a standalone skill, run `npm install --prefix scripts --ignore-scripts` once inside the copied repartskit folder.
 
 > Use the repartskit skill to reconstruct this screenshot as a PPTX. Keep labels editable and the table native. Crop only the logo. Verify the file against the image and flag anything uncertain.
 
@@ -29,21 +29,22 @@ Copy the **entire** [skills/repartskit](skills/repartskit) folder into your agen
 ```sh
 git clone https://github.com/sscramer/-RePartsKit.git repartskit
 cd repartskit
+npm install --ignore-scripts
 node skills/repartskit/scripts/cli.js inspect examples/workshop.json
-node skills/repartskit/scripts/cli.js convert examples/workshop.json --out slide.pptx
-node skills/repartskit/scripts/cli.js convert examples/workshop.json --out data.xlsx
-node skills/repartskit/scripts/cli.js convert examples/workshop.json --out brief.docx
-node skills/repartskit/scripts/cli.js convert examples/workshop.json --out data.csv
+node skills/repartskit/scripts/cli.js convert examples/workshop.json --image examples/workshop.png --out slide.pptx
+node skills/repartskit/scripts/cli.js convert examples/workshop.json --image examples/workshop.png --out data.xlsx
+node skills/repartskit/scripts/cli.js convert examples/workshop.json --image examples/workshop.png --out brief.docx
+node skills/repartskit/scripts/cli.js convert examples/workshop.json --image examples/workshop.png --out data.csv
 ```
 
-For a new image, generate the transcription instructions, obtain the map from a vision model, and use fresh output paths. The CLI refuses overwrites. No npm dependencies are required.
+For a new image, generate the transcription instructions, obtain the map from a vision model, and use fresh output paths. The CLI refuses overwrites. Node uses the MIT-licensed @napi-rs/canvas for image analysis. The browser uses its own Canvas API.
 
 ```sh
 node skills/repartskit/scripts/cli.js prompt --image source.png --format pptx
 node skills/repartskit/scripts/cli.js convert map.json --image source.png --out result.pptx
 ```
 
-Use the repository root as a CommonJS module. In the browser, load `office.js` then `repartskit.js` and use `window.RePartsKit`.
+Use the repository root as a CommonJS module. In the browser, load `office.js`, `reader.js`, `layout.js`, then `repartskit.js` and use `window.RePartsKit`.
 
 ```js
 const kit = require('./');
@@ -51,7 +52,8 @@ const fs = require('node:fs/promises');
 const map = require('./examples/workshop.json');
 
 async function run() {
-  const blob = await kit.convert(map, { format: 'pptx', group: true });
+  const image = await fs.readFile('./examples/workshop.png');
+  const blob = await kit.convert(map, { image, format: 'pptx', group: true });
   await fs.writeFile('deck.pptx', new Uint8Array(await blob.arrayBuffer()), { flag: 'wx' });
 }
 run().catch(console.error);
@@ -65,7 +67,9 @@ run().catch(console.error);
 | `await convert(map, options)` | Office or CSV Blob. Supply one map or an ordered array of parts. |
 | `presets` | 56 supported shape names. |
 
-For `[visual]`, supply `crop(x,y,width,height)` returning PNG bytes as a Uint8Array or promise. The CLI supplies it via `--image`. For example, `const crop = require('./skills/repartskit/scripts/png.js')(pngBuffer).crop`. The CLI checks dimensions and the digest when available. API callers should check their source before passing a crop function.
+Pass `--image` (or `image` bytes in JS) even for a page without pictures. The engine checks the dimensions and supplied digest, fits mixed text runs, samples colors and grid lines, and reconciles overlapping labels and crops. `await kit.render(map, {image, format:'pptx'})` returns the Blob as `blob`, a preview canvas, warnings and a summary.
+
+Use `--uniform` to normalize similar font sizes, `--compat` for shape compatibility, `--frames` or `--cards` for additional frame or panel detection, and `--detect-table lines` or `--detect-table text` for additional tables. To preserve a stylized title, try `--artwork 48,54,830,56` (x,y,width,height in source pixels). Use `--keep-pixels` to disable caption cleanup in picture crops. The default crop margin is zero. Extra margins of 15, 30, 50 or 100 percent retain pixels outside the crop. **`--margin full` retains the entire source for recropping, including hidden areas.**
 
 | Output | What survives editing | Option |
 | --- | --- | --- |
@@ -78,7 +82,7 @@ For `[visual]`, supply `crop(x,y,width,height)` returning PNG bytes as a Uint8Ar
 
 - This release renders **one image per output**. Multipart responses describe that same page. For a PDF, render the selected page to a local image first.
 - Recognition quality comes from the supplied map. Font metrics, wrapping and overlapping objects may vary. Verify the output in the intended Office application. Words inside picture crops are raster pixels.
-- The CLI reads non-interlaced 8-bit RGB/RGBA PNG without EXIF or color keys. Normalize other files locally or use the browser. No image is needed for a complete text/shape/table map without crops.
+- Supply PNG, JPEG or WebP. Without an image, the basic JSON writer supports simple maps and an optional custom `crop(x,y,width,height)` callback returning PNG bytes. Use the source for rich recognition maps and pixel corrections.
 - Treat the JSON as sensitive. It can contain the complete source text. Avoid publishing private input, generated files or chat transcripts.
 - Run `npm test` on Node.js 22.15+ from the cloned repository. Tests use local synthetic data. To contribute, include a small redacted map, the expected output and a regression test.
 

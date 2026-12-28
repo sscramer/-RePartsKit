@@ -21,7 +21,7 @@ PNG・JPEG・WebPを開き、保存形式を選択します。「指示文をコ
 
 ## AIエージェントに任せる
 
-`skills/repartskit` フォルダを、中のスクリプトと資料を含めてエージェントが読み込む場所にコピーします。プロジェクト単位の配置例は `.agents/skills/repartskit/SKILL.md` または `.claude/skills/repartskit/SKILL.md` です。画像を読めるモデル、ローカルファイルの操作権限、Node.js 22.15以上が必要です。
+`skills/repartskit` フォルダを、中のスクリプトと資料を含めてエージェントが読み込む場所にコピーします。プロジェクト単位の配置例は `.agents/skills/repartskit/SKILL.md` または `.claude/skills/repartskit/SKILL.md` です。画像を読めるモデル、ローカルファイルの操作権限、Node.js 22.15以上が必要です。スキル単体で使う場合は、コピー先の `repartskit` フォルダで一度 `npm install --prefix scripts --ignore-scripts` を実行します。
 
 > repartskitを使い、添付画像を編集可能なPowerPointにしてください。表は表として残し、ロゴだけ画像で切り出してください。元画像と照合し、読み取りに自信がない箇所を教えてください。
 
@@ -29,13 +29,14 @@ PNG・JPEG・WebPを開き、保存形式を選択します。「指示文をコ
 
 ## コマンドから使う
 
-展開したフォルダで実行します。外部パッケージの導入は不要です。既存ファイルは上書きしません。
+展開したフォルダで実行します。Node.jsでは画像を読み込むために `@napi-rs/canvas`（MIT）を使います。ブラウザではインストール不要です。既存ファイルは上書きしません。
 
 ```sh
-node skills/repartskit/scripts/cli.js convert examples/workshop.json --out slide.pptx
-node skills/repartskit/scripts/cli.js convert examples/workshop.json --out document.docx
-node skills/repartskit/scripts/cli.js convert examples/workshop.json --out table.xlsx
-node skills/repartskit/scripts/cli.js convert examples/workshop.json --out table.csv
+npm install --ignore-scripts
+node skills/repartskit/scripts/cli.js convert examples/workshop.json --image examples/workshop.png --out slide.pptx
+node skills/repartskit/scripts/cli.js convert examples/workshop.json --image examples/workshop.png --out document.docx
+node skills/repartskit/scripts/cli.js convert examples/workshop.json --image examples/workshop.png --out table.xlsx
+node skills/repartskit/scripts/cli.js convert examples/workshop.json --image examples/workshop.png --out table.csv
 ```
 
 | やりたいこと | 指定 |
@@ -45,10 +46,22 @@ node skills/repartskit/scripts/cli.js convert examples/workshop.json --out table
 | 番号をすべて文字列にする | XLSXで `--text-only` |
 | 写真やロゴを切り出す | `[visual]` 領域を指定し `--image source.png` を追加 |
 | 複数の表を取り出す | XLSXは表ごとに別シート。CSVは1表のみ |
+| 図版の文字を消さずに切り抜く | `--keep-pixels`（二重写りの補正をオフ） |
+| タイトルの字形をそのまま残す | `--artwork 48,54,830,56`（左、上、幅、高さ。元画像のピクセル単位） |
+| 似た文字サイズをそろえる | `--uniform` |
+| 図形の互換性を優先する | `--compat` |
+| 囲みや破線枠を追加検出する | `--cards`、`--frames` |
+| 罫線や文字位置から表を検出する | `--detect-table lines`、`--detect-table text` |
+
+## 元画像を使った補正
+
+ブラウザでは、選んだ画像をそのまま補正に使います。コマンドでも `--image` で元画像を渡してください。文字の大きさや色、表の罫線、図版に重なった文字を元画像と照らし合わせます。画像が手元にない場合は、基本形式のJSONだけでも変換できます。
+
+図版は既定で切り抜いた範囲を保存します。PowerPointで後からトリミング範囲を広げたい場合は `--margin 15` などで余白を指定できます。`--margin full` を選ぶと、見えない範囲も含む元画像全体がファイルに残ります。
 
 ## 対応範囲
 
-1ファイルにつき元画像1枚です。PDFは対象ページを画像として書き出してから使います。コマンドの画像入力はインターレースなしの8ビットRGB・RGBAのPNGに対応し、EXIFや透過色を持つPNGなどは再保存が必要です。
+1ファイルにつき元画像1枚です。PDFは対象ページを画像として書き出してから使います。画像はPNG・JPEG・WebPに対応します。
 
 文字・表・座標の読み取りは利用するAIに依存します。フォントや重なりは表示環境でも変わります。固有名詞・数値と図形の配置をご確認ください。図版として切り出した範囲の文字は画像のままです。
 
